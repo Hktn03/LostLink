@@ -1,0 +1,65 @@
+# Dependencies and build output
+node_modules/
+dist/
+build/
+coverage/
+.vite/
+
+# Local environment and credentials
+.env
+.env.*
+*.local
+.npmrc
+.netrc
+.credentials/
+credentials.*
+secrets/
+secrets.*
+*.secret
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+
+# Local SQLite databases, journals and sidecars
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+
+# Private course materials
+COURSE_ANALYSIS.md
+WEB/
+WEB.zip
+WEB Tutorial/
+course-materials/
+course_materials/
+private/
+lectures/
+assignments/
+tutorial*/
+*.pdf
+*.ppt
+*.pptx
+*.doc
+*.docx
+*.mp4
+*.zip
+
+# Local files and temporary output
+.DS_Store
+.idea/
+.vscode/
+tmp/
+temp/
+.cache/
+*.tmp
+*.temp
+*.log
+*.swp
+*.bak
+*~
