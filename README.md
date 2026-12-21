@@ -4,14 +4,16 @@ LostLink is a lost and found web application for students at the International U
 
 **Course** — CS412 Web Application Development
 
-## Phase 1
+## Phase 2
 
-The home page shows six fictional items. Browse Items, Report Item, Login and Register are placeholders. The only backend route is `GET /api/health`. SQLite is planned for a later phase.
+The home page shows the six most recent listings. Browse Items lets you search 12 fictional listings by title, filter by status, category and location, and sort by date. All filtering runs in the browser.
+
+Report Item, Login and Register are placeholders. The only backend route is `GET /api/health`. SQLite is planned for a later phase.
 
 ## Project structure
 
 - `frontend/src/components/` contains the navigation bar, item card and footer.
-- `frontend/src/pages/` contains the home page and temporary page layout.
+- `frontend/src/pages/` contains Home, Browse Items and the temporary page layout.
 - `frontend/src/data/sampleItems.ts` holds the sample listings.
 - `frontend/src/App.tsx` defines the routes and checks the API using fetch.
 - `frontend/public/` contains the illustrations.
