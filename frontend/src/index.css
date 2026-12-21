@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #102b50;
+  --color-brand: #175edb;
+}
+
+@layer base {
+  body {
+    @apply bg-white font-sans text-navy antialiased;
+  }
+
+  h2 {
+    @apply text-2xl font-bold tracking-tight sm:text-3xl;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-4 outline-brand;
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-9/10 max-w-6xl;
+  }
+
+  .nav-link {
+    @apply border-b-2 border-transparent py-3 transition-colors hover:text-brand md:py-6;
+  }
+
+  .nav-link.active {
+    @apply text-brand md:border-brand;
+  }
+
+  .button {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg p-3;
+    @apply text-sm font-semibold transition-colors lg:px-5 lg:text-base;
+  }
+
+  .button-primary {
+    @apply bg-brand text-white hover:bg-blue-700;
+  }
+
+  .hero-title {
+    font-size: clamp(2rem, 4.15vw, 3.65rem);
+    line-height: 1.12;
+    letter-spacing: -0.045em;
+  }
+
+  .icon {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .step {
+    @apply relative px-3;
+  }
+
+  /* Center a dashed line between neighboring steps on larger screens. */
+  .step + .step::before {
+    content: "";
+    left: -20%;
+    width: 40%;
+    @apply absolute top-8 hidden border-t-2 border-dashed border-blue-200 md:block;
+  }
+}

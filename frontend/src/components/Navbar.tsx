@@ -1,0 +1,53 @@
+import { useEffect, useState } from "react";
+import { Link, NavLink, useLocation } from "react-router";
+
+export default function Navbar() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const location = useLocation();
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location]);
+
+  return (
+    <header className="border-b border-slate-200 bg-white">
+      <nav className="container-page flex flex-wrap items-center justify-between" aria-label="Main">
+        <Link to="/" className="flex h-17 items-center gap-2 md:h-19">
+          <img src="/link.svg" alt="" width="38" height="38" />
+          <span className="text-[27px] font-bold tracking-tight">
+            Lost<span className="text-brand">Link</span>
+          </span>
+        </Link>
+        <button
+          type="button"
+          className="rounded-lg p-2 hover:bg-blue-50 md:hidden"
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={menuOpen}
+          aria-controls="navigation"
+          onClick={() => setMenuOpen(!menuOpen)}
+        >
+          <svg className="icon size-6" aria-hidden="true" viewBox="0 0 24 24">
+            <path d={menuOpen ? "M5 5l14 14M5 19L19 5" : "M3 5h18M3 12h18M3 19h18"} />
+          </svg>
+        </button>
+        <div
+          id="navigation"
+          className={`${menuOpen ? "flex" : "hidden"} w-full flex-col pb-5 font-medium
+            md:flex md:w-auto md:flex-1 md:flex-row md:items-center md:pb-0`}
+        >
+          <div className="flex flex-col md:mx-auto md:flex-row md:gap-8 lg:gap-11">
+            <NavLink to="/" className="nav-link">Home</NavLink>
+            <NavLink to="/items" className="nav-link">Browse Items</NavLink>
+            <NavLink to="/report" className="nav-link">Report Item</NavLink>
+          </div>
+          <div className="flex items-center gap-7">
+            <NavLink to="/login" className="nav-link">Login</NavLink>
+            <Link to="/register" className="button button-primary px-5 py-2.5">
+              Register
+            </Link>
+          </div>
+        </div>
+      </nav>
+    </header>
+  );
+}

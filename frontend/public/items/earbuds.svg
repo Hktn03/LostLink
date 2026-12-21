@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 128">
+  <ellipse cx="72" cy="115" rx="46" ry="5" fill="#d7e1ee"/>
+  <g stroke="#142337" stroke-width="2.5">
+    <rect x="22" y="22" width="100" height="64" rx="28" fill="#354358"/>
+    <rect x="27" y="30" width="90" height="48" rx="23" fill="#182332"/>
+    <g id="bud" transform="rotate(-16 50 49)">
+      <rect x="42" y="37" width="15" height="51" rx="7" fill="#364359"/>
+      <rect x="33" y="33" width="31" height="28" rx="14" fill="#45536a"/>
+      <rect x="55" y="39" width="12" height="16" rx="6" fill="#202b3a"/>
+      <path d="M40 44q1-5 8-5" fill="none" stroke="#8797af" stroke-linecap="round"/>
+      <circle cx="44" cy="51" r="2" fill="#142337"/>
+    </g>
+    <use href="#bud" transform="translate(144 0) scale(-1 1)"/>
+    <path d="M21 70q0-6 6-6h90q6 0 6 6v11q0 31-31 31H52q-31 0-31-31Z" fill="#28354b"/>
+  </g>
+  <path d="M26 70h84v8q0 24-26 24H51Q26 102 26 78Z" fill="#35445a"/>
+  <path d="M32 76q0 14 8 17" fill="none" stroke="#61718a" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="72" cy="84" r="2" fill="#7be7bf"/>
+</svg>

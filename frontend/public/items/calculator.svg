@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 128">
+  <defs>
+    <g id="row">
+      <rect width="10" height="6" rx="2"/>
+      <rect x="14" width="10" height="6" rx="2"/>
+      <rect x="28" width="10" height="6" rx="2"/>
+      <rect x="42" width="10" height="6" rx="2"/>
+    </g>
+  </defs>
+  <ellipse cx="72" cy="116" rx="40" ry="4" fill="#d7e1ee"/>
+  <g transform="rotate(9 72 64)">
+    <rect x="38" y="13" width="68" height="99" rx="8" fill="#384761" stroke="#152438" stroke-width="3"/>
+    <rect x="45" y="22" width="54" height="21" rx="3" fill="#b9dfd8" stroke="#152438" stroke-width="2"/>
+    <path stroke="#698d91" stroke-width="2" d="M89 29h5v9h-5z"/>
+    <g fill="#94a7c6">
+      <use href="#row" x="46" y="50"/>
+      <use href="#row" x="46" y="60"/>
+    </g>
+    <g fill="#e8eff7">
+      <use href="#row" x="46" y="73"/>
+      <use href="#row" x="46" y="84"/>
+      <use href="#row" x="46" y="95"/>
+    </g>
+    <rect x="88" y="95" width="10" height="6" rx="2" fill="#ff8a63"/>
+    <rect x="88" y="50" width="10" height="6" rx="2" fill="#599dfc"/>
+  </g>
+</svg>
