@@ -3,6 +3,7 @@ import { Route, Routes } from "react-router";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import Home from "./pages/Home";
+import BrowseItems from "./pages/BrowseItems";
 import Placeholder from "./pages/Placeholder";
 
 export default function App() {
@@ -33,7 +34,7 @@ export default function App() {
       <main className="flex-1">
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/items" element={<Placeholder title="Browse Items" />} />
+          <Route path="/items" element={<BrowseItems />} />
           <Route path="/report" element={<Placeholder title="Report Item" />} />
           <Route path="/login" element={<Placeholder title="Login" />} />
           <Route path="/register" element={<Placeholder title="Register" />} />

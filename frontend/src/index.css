@@ -41,6 +41,26 @@
     @apply bg-brand text-white hover:bg-blue-700;
   }
 
+  .filter-label {
+    @apply mb-2 block text-sm font-semibold;
+  }
+
+  .filter-control {
+    @apply h-11 rounded-lg border border-slate-300 bg-white px-3 text-base;
+  }
+
+  .status-button {
+    @apply cursor-pointer rounded-full border border-slate-300 px-3 py-2 text-sm font-semibold sm:px-5;
+  }
+
+  .status-button:hover {
+    @apply bg-blue-50;
+  }
+
+  .status-button[aria-pressed="true"] {
+    @apply border-brand bg-brand text-white;
+  }
+
   .hero-title {
     font-size: clamp(2rem, 4.15vw, 3.65rem);
     line-height: 1.12;

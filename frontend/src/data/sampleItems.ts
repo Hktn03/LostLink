@@ -8,7 +8,7 @@ export type Item = {
   image: string;
 };
 
-// Temporary fictional listings for Phase 1.
+// Temporary fictional listings for the home and browse pages.
 export const sampleItems: Item[] = [
   {
     id: 1,
@@ -63,5 +63,59 @@ export const sampleItems: Item[] = [
     date: "2026-12-14",
     status: "Lost",
     image: "/items/calculator.svg",
+  },
+  {
+    id: 7,
+    title: "Red Spiral Notebook",
+    category: "Stationery",
+    location: "IUS Library",
+    date: "2026-12-12",
+    status: "Found",
+    image: "/items/notebook.svg",
+  },
+  {
+    id: 8,
+    title: "USB Flash Drive",
+    category: "Electronics",
+    location: "Computer Lab",
+    date: "2026-12-13",
+    status: "Found",
+    image: "/items/usb-drive.svg",
+  },
+  {
+    id: 9,
+    title: "Library Card",
+    category: "Documents",
+    location: "Cafeteria",
+    date: "2026-12-10",
+    status: "Lost",
+    image: "/items/id-card.svg",
+  },
+  {
+    id: 10,
+    title: "Blue Umbrella",
+    category: "Accessories",
+    location: "Main Entrance",
+    date: "2026-12-11",
+    status: "Lost",
+    image: "/items/umbrella.svg",
+  },
+  {
+    id: 11,
+    title: "Laptop Backpack",
+    category: "Bags",
+    location: "Building B",
+    date: "2026-12-09",
+    status: "Found",
+    image: "/items/backpack.svg",
+  },
+  {
+    id: 12,
+    title: "Keys with Yellow Tag",
+    category: "Accessories",
+    location: "IUS Library",
+    date: "2026-12-08",
+    status: "Lost",
+    image: "/items/keys.svg",
   },
 ];

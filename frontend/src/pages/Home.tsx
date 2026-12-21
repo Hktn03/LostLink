@@ -21,6 +21,10 @@ const steps = [
 ];
 
 export default function Home() {
+  const recentItems = [...sampleItems]
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, 6);
+
   return (
     <>
       <section className="overflow-hidden bg-[#edf5ff]">
@@ -92,7 +96,7 @@ export default function Home() {
             </Link>
           </div>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {sampleItems.map((item) => (
+            {recentItems.map((item) => (
               <ItemCard key={item.id} item={item} />
             ))}
           </div>
