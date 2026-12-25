@@ -4,6 +4,10 @@ import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import Home from "./pages/Home";
 import BrowseItems from "./pages/BrowseItems";
+import ItemDetails from "./pages/ItemDetails";
+import ItemForm from "./pages/ItemForm";
+import MyClaims from "./pages/MyClaims";
+import MyItems from "./pages/MyItems";
 import Placeholder from "./pages/Placeholder";
 
 export default function App() {
@@ -35,7 +39,11 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/items" element={<BrowseItems />} />
-          <Route path="/report" element={<Placeholder title="Report Item" />} />
+          <Route path="/items/:id" element={<ItemDetails />} />
+          <Route path="/items/:id/edit" element={<ItemForm />} />
+          <Route path="/report" element={<ItemForm />} />
+          <Route path="/my-items" element={<MyItems />} />
+          <Route path="/my-claims" element={<MyClaims />} />
           <Route path="/login" element={<Placeholder title="Login" />} />
           <Route path="/register" element={<Placeholder title="Register" />} />
           <Route

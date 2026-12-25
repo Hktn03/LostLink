@@ -35,10 +35,11 @@ export default function Navbar() {
           className={`${menuOpen ? "flex" : "hidden"} w-full flex-col pb-5 font-medium
             md:flex md:w-auto md:flex-1 md:flex-row md:items-center md:pb-0`}
         >
-          <div className="flex flex-col md:mx-auto md:flex-row md:gap-8 lg:gap-11">
+          <div className="flex flex-col md:mx-auto md:flex-row md:gap-4 md:whitespace-nowrap lg:gap-11">
             <NavLink to="/" className="nav-link">Home</NavLink>
             <NavLink to="/items" className="nav-link">Browse Items</NavLink>
             <NavLink to="/report" className="nav-link">Report Item</NavLink>
+            <NavLink to="/my-items" className="nav-link">My Items</NavLink>
           </div>
           <div className="flex items-center gap-7">
             <NavLink to="/login" className="nav-link">Login</NavLink>

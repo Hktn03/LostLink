@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import type { Item } from "../data/sampleItems";
 
 type Props = {
@@ -24,7 +25,9 @@ export default function ItemCard({ item }: Props) {
         <img src={item.image} width="144" height="128" alt="" />
       </div>
       <div className="p-5">
-        <h3 className="text-xl font-semibold tracking-tight">{item.title}</h3>
+        <h3 className="text-xl font-semibold tracking-tight">
+          <Link to={`/items/${item.id}`} className="hover:text-brand">{item.title}</Link>
+        </h3>
         <p className="mt-1 text-sm text-slate-600">{item.category}</p>
         <div
           className="mt-4 flex flex-wrap justify-between gap-2 border-t border-slate-100

@@ -4,11 +4,30 @@ LostLink is a lost and found web application for students at the International U
 
 **Course** — CS412 Web Application Development
 
-## Phase 2
+## Features
 
 The home page shows the six most recent listings. Browse Items lets you search 12 fictional listings by title, filter by status, category and location, and sort by date. All filtering runs in the browser.
 
-Report Item, Login and Register are placeholders. The only backend route is `GET /api/health`. SQLite is planned for a later phase.
+Users can post, edit and delete lost or found items. The finder adds a verification question, and anyone who claims the item must answer it. The finder accepts or rejects each claim, and the two users see each other's email only after a claim is accepted. The poster then confirms the return.
+
+Items and claims are stored in SQLite. Login and Register are placeholders, and `backend/auth.js` uses a demo user until they are ready.
+
+## API
+
+| Method and path | Purpose | Access |
+| --- | --- | --- |
+| `GET /api/health` | Check the server | Everyone |
+| `GET /api/items` | List open items | Everyone |
+| `GET /api/items/:id` | Item details | Everyone |
+| `POST /api/items` | Post an item | Signed in |
+| `PUT /api/items/:id` | Edit an open item | Poster |
+| `DELETE /api/items/:id` | Delete an item | Poster |
+| `POST /api/items/:id/return` | Confirm the return | Poster |
+| `GET /api/items/:id/claims` | List received claims | Poster |
+| `POST /api/items/:id/claims` | Send a claim | Signed in, not the poster |
+| `PATCH /api/claims/:id` | Accept or reject a claim | Poster |
+| `GET /api/my/items` | My items | Signed in |
+| `GET /api/my/claims` | My claims | Signed in |
 
 ## Project structure
 
@@ -18,10 +37,13 @@ Report Item, Login and Register are placeholders. The only backend route is `GET
 - `frontend/src/App.tsx` defines the routes and checks the API using fetch.
 - `frontend/public/` contains the illustrations.
 - `backend/server.js` starts the Express server.
+- `backend/routes/` contains the item and claim routes.
+- `backend/itemTables.js` creates the item and claim tables and adds the sample listings.
+- `backend/db.js` opens the SQLite database, and `backend/auth.js` checks who is signed in.
 
 ## Run locally
 
-Use Node.js 22.12 or later and npm. The project was tested with Node.js 26.10.0. Start in the repository root in each terminal.
+Use Node.js 22.13 or later and npm. The project was tested with Node.js 26.10.0. Start in the repository root in each terminal.
 
 **Terminal 1 — Express backend**
 
