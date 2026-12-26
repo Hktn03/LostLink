@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router";
+import { useAuth } from "../context/AuthContext";
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
+  const { user, logout } = useAuth();
 
   useEffect(() => {
     setMenuOpen(false);
@@ -40,11 +42,22 @@ export default function Navbar() {
             <NavLink to="/items" className="nav-link">Browse Items</NavLink>
             <NavLink to="/report" className="nav-link">Report Item</NavLink>
           </div>
-          <div className="flex items-center gap-7">
-            <NavLink to="/login" className="nav-link">Login</NavLink>
-            <Link to="/register" className="button button-primary px-5 py-2.5">
-              Register
-            </Link>
+          <div className="flex flex-wrap items-center gap-4 md:gap-7">
+            {user ? (
+              <>
+                <span className="text-sm font-semibold text-slate-700">Hi, {user.fullName}</span>
+                <button type="button" className="nav-link" onClick={() => void logout().catch((error) => console.error("Logout failed:", error))}>
+                  Logout
+                </button>
+              </>
+            ) : (
+              <>
+                <NavLink to="/login" className="nav-link">Login</NavLink>
+                <Link to="/register" className="button button-primary px-5 py-2.5">
+                  Register
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </nav>

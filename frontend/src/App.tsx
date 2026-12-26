@@ -5,6 +5,9 @@ import Footer from "./components/Footer";
 import Home from "./pages/Home";
 import BrowseItems from "./pages/BrowseItems";
 import Placeholder from "./pages/Placeholder";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import { AuthProvider } from "./context/AuthContext";
 
 export default function App() {
   useEffect(() => {
@@ -29,15 +32,16 @@ export default function App() {
   }, []);
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <AuthProvider>
+      <div className="flex min-h-screen flex-col">
       <Navbar />
       <main className="flex-1">
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/items" element={<BrowseItems />} />
           <Route path="/report" element={<Placeholder title="Report Item" />} />
-          <Route path="/login" element={<Placeholder title="Login" />} />
-          <Route path="/register" element={<Placeholder title="Register" />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
           <Route
             path="*"
             element={<Placeholder title="Page not found" message="This page doesn't exist." />}
@@ -45,6 +49,7 @@ export default function App() {
         </Routes>
       </main>
       <Footer />
-    </div>
+      </div>
+    </AuthProvider>
   );
 }
