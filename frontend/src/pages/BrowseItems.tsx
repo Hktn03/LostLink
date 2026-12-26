@@ -1,12 +1,13 @@
 import { useState } from "react";
 import ItemCard from "../components/ItemCard";
-import { sampleItems } from "../data/sampleItems";
+import { useOpenItems } from "../useOpenItems";
 
 const statuses = ["All Items", "Lost", "Found"];
-const categories = [...new Set(sampleItems.map((item) => item.category))].sort();
-const locations = [...new Set(sampleItems.map((item) => item.location))].sort();
 
 export default function BrowseItems() {
+  const { items, loading, error, loadItems } = useOpenItems();
+  const categories = [...new Set(items.map((item) => item.category))].sort();
+  const locations = [...new Set(items.map((item) => item.location))].sort();
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("All Items");
   const [category, setCategory] = useState("");
@@ -21,8 +22,17 @@ export default function BrowseItems() {
     setSortOrder("newest");
   }
 
+  if (loading) return <p role="status" className="container-page py-12">Loading items...</p>;
+  if (error) {
+    return (
+      <p role="alert" className="container-page py-12">
+        {error} <button className="text-brand underline" onClick={loadItems}>Retry</button>
+      </p>
+    );
+  }
+
   const query = search.trim().toLowerCase();
-  const matchingItems = sampleItems.filter((item) => {
+  const matchingItems = items.filter((item) => {
     const matchesTitle = item.title.toLowerCase().includes(query);
     const matchesStatus = status === "All Items" || item.status === status;
     const matchesCategory = category === "" || item.category === category;

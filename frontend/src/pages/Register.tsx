@@ -1,10 +1,10 @@
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useLocation } from "react-router";
 import { useAuth } from "../context/AuthContext";
 
 export default function Register() {
   const { register } = useAuth();
-  const navigate = useNavigate();
+  const { state } = useLocation();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -23,7 +23,6 @@ export default function Register() {
     setSubmitting(true);
     try {
       await register({ fullName, email, password, confirmPassword });
-      navigate("/");
     } catch (submissionError) {
       setError(submissionError instanceof Error ? submissionError.message : "Registration failed.");
     } finally {
@@ -76,7 +75,7 @@ export default function Register() {
         </form>
 
         <p className="mt-6 text-center text-sm text-slate-600">
-          Already have an account? <Link to="/login" className="font-semibold text-brand hover:underline">Log in</Link>
+          Already have an account? <Link to="/login" state={state} className="font-semibold text-brand hover:underline">Log in</Link>
         </p>
       </div>
     </section>

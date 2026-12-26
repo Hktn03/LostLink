@@ -1,14 +1,6 @@
-export type Item = {
-  id: number;
-  title: string;
-  category: string;
-  location: string;
-  date: string;
-  status: "Lost" | "Found";
-  image: string;
-};
+import type { Item } from "../types";
 
-// Temporary fictional listings for the home and browse pages.
+// Fictional fixtures retained for reference only. The app reads listings from the API.
 export const sampleItems: Item[] = [
   {
     id: 1,

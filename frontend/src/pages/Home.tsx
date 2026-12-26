@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import ItemCard from "../components/ItemCard";
-import { sampleItems } from "../data/sampleItems";
+import { useOpenItems } from "../useOpenItems";
 
 const steps = [
   {
@@ -21,9 +21,8 @@ const steps = [
 ];
 
 export default function Home() {
-  const recentItems = [...sampleItems]
-    .sort((a, b) => b.date.localeCompare(a.date))
-    .slice(0, 6);
+  const { items, loading, error, loadItems } = useOpenItems();
+  const recentItems = items.slice(0, 6);
 
   return (
     <>
@@ -95,6 +94,15 @@ export default function Home() {
               </svg>
             </Link>
           </div>
+          {loading && <p role="status">Loading items...</p>}
+          {error && (
+            <p role="alert">{error} <button className="text-brand underline" onClick={loadItems}>Retry</button></p>
+          )}
+          {!loading && !error && recentItems.length === 0 && (
+            <p className="text-slate-600">
+              No open listings yet. <Link to="/report" className="font-semibold text-brand hover:underline">Report an item</Link>
+            </p>
+          )}
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {recentItems.map((item) => (
               <ItemCard key={item.id} item={item} />

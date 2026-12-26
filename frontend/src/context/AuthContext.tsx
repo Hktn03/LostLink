@@ -1,103 +1,74 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import type { ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { api } from "../api";
 
-export type User = {
+type User = {
   id: number;
   fullName: string;
   email: string;
-  createdAt?: string;
+};
+
+type LoginDetails = {
+  email: string;
+  password: string;
+};
+
+type Registration = LoginDetails & {
+  fullName: string;
+  confirmPassword: string;
 };
 
 type AuthContextValue = {
   user: User | null;
   loading: boolean;
-  register: (details: {
-    fullName: string;
-    email: string;
-    password: string;
-    confirmPassword: string;
-  }) => Promise<void>;
-  login: (details: { email: string; password: string }) => Promise<void>;
+  register: (details: Registration) => Promise<void>;
+  login: (details: LoginDetails) => Promise<void>;
   logout: () => Promise<void>;
-  refreshUser: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
-
-async function readResponse(response: Response) {
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    throw new Error(data.message || "Something went wrong. Please try again.");
-  }
-  return data;
-}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const refreshUser = useCallback(async () => {
-    try {
-      const response = await fetch("/api/auth/me", { credentials: "include" });
-      if (!response.ok) {
-        setUser(null);
-        return;
-      }
-      const data = await response.json();
-      setUser(data.user ?? null);
-    } catch {
-      setUser(null);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
   useEffect(() => {
-    void refreshUser();
-  }, [refreshUser]);
+    async function refreshUser() {
+      try {
+        const data = await api<{ user: User }>("/auth/me");
+        setUser(data.user);
+      } catch {
+        setUser(null);
+      } finally {
+        setLoading(false);
+      }
+    }
 
-  const register = useCallback(async (details: {
-    fullName: string;
-    email: string;
-    password: string;
-    confirmPassword: string;
-  }) => {
-    const response = await fetch("/api/auth/register", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "include",
-      body: JSON.stringify(details),
-    });
-    const data = await readResponse(response);
+    refreshUser();
+    window.addEventListener("focus", refreshUser);
+    return () => window.removeEventListener("focus", refreshUser);
+  }, []);
+
+  async function register(details: Registration) {
+    const data = await api<{ user: User }>("/auth/register", "POST", details);
     setUser(data.user);
-  }, []);
+  }
 
-  const login = useCallback(async (details: { email: string; password: string }) => {
-    const response = await fetch("/api/auth/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "include",
-      body: JSON.stringify(details),
-    });
-    const data = await readResponse(response);
+  async function login(details: LoginDetails) {
+    const data = await api<{ user: User }>("/auth/login", "POST", details);
     setUser(data.user);
-  }, []);
+  }
 
-  const logout = useCallback(async () => {
-    const response = await fetch("/api/auth/logout", {
-      method: "POST",
-      credentials: "include",
-    });
-    await readResponse(response);
-    setUser(null);
-  }, []);
+  async function logout() {
+    await api("/auth/logout", "POST");
+    // Reload the public home page and discard private state in one step.
+    window.location.replace("/");
+  }
 
-  const value = useMemo(
-    () => ({ user, loading, register, login, logout, refreshUser }),
-    [user, loading, register, login, logout, refreshUser],
+  return (
+    <AuthContext.Provider value={{ user, loading, register, login, logout }}>
+      {children}
+    </AuthContext.Provider>
   );
-
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {

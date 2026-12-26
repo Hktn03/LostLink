@@ -1,9 +1,10 @@
 import { DatabaseSync } from "node:sqlite";
+import { createItemTables } from "../itemTables.js";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
-const databasePath = path.join(currentDir, "lostlink.sqlite");
+const databasePath = process.env.LOSTLINK_DB ?? path.join(currentDir, "lostlink.sqlite");
 
 export const db = new DatabaseSync(databasePath);
 db.exec("PRAGMA journal_mode = WAL;");
@@ -26,6 +27,8 @@ db.exec(`
 
   CREATE INDEX IF NOT EXISTS idx_sessions_expires_at ON sessions(expires_at);
 `);
+
+createItemTables(db);
 
 export const userStatements = {
   findByEmail: db.prepare(
