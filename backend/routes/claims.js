@@ -57,7 +57,7 @@ router.patch("/claims/:id", requireAuth, (req, res) => {
 
   const claim = db
     .prepare(`
-      SELECT claims.id, claims.status, claims.item_id, items.user_id AS ownerId
+      SELECT claims.id, claims.status, claims.item_id, items.user_id AS ownerId, items.state
       FROM claims JOIN items ON items.id = claims.item_id
       WHERE claims.id = ?
     `)
@@ -69,19 +69,19 @@ router.patch("/claims/:id", requireAuth, (req, res) => {
   if (claim.status !== "pending") {
     return res.status(409).json({ message: "This claim has already been reviewed." });
   }
+  if (claim.state !== "open") {
+    return res.status(409).json({ message: "Another claim is already accepted for this item." });
+  }
 
   if (status === "rejected") {
     db.prepare("UPDATE claims SET status = 'rejected' WHERE id = ?").run(claim.id);
     return res.json({ status });
   }
 
-  // These three updates must succeed or fail together.
+  // Both updates must succeed or fail together. Other pending claims wait until the return is complete.
   db.exec("BEGIN");
   try {
     db.prepare("UPDATE claims SET status = 'accepted' WHERE id = ?").run(claim.id);
-    db.prepare("UPDATE claims SET status = 'rejected' WHERE item_id = ? AND status = 'pending'").run(
-      claim.item_id,
-    );
     db.prepare("UPDATE items SET state = 'claimed' WHERE id = ?").run(claim.item_id);
     db.exec("COMMIT");
   } catch (error) {

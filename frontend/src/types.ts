@@ -17,6 +17,7 @@ export type ItemDetail = Item & {
   question: string;
   isOwner: boolean;
   returnConfirmed: boolean;
+  otherConfirmed: boolean;
   myClaim: { id: number; status: ClaimStatus } | null;
 };
 

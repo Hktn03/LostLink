@@ -1,11 +1,15 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router";
 import { useAuth } from "../context/AuthContext";
+import { useNotifications } from "../context/NotificationsContext";
+import CountBadge from "./CountBadge";
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
   const { user, logout } = useAuth();
+  const { counts } = useNotifications();
+  const waiting = user ? counts.items + counts.claims : 0;
   const [error, setError] = useState("");
 
   async function handleLogout() {
@@ -32,8 +36,8 @@ export default function Navbar() {
         </Link>
         <button
           type="button"
-          className="rounded-lg p-2 hover:bg-blue-50 md:hidden"
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          className="flex items-center rounded-lg p-2 hover:bg-blue-50 md:hidden"
+          aria-label={`${menuOpen ? "Close menu" : "Open menu"}${waiting > 0 ? `, ${waiting} waiting for you` : ""}`}
           aria-expanded={menuOpen}
           aria-controls="navigation"
           onClick={() => setMenuOpen(!menuOpen)}
@@ -41,6 +45,7 @@ export default function Navbar() {
           <svg className="icon size-6" aria-hidden="true" viewBox="0 0 24 24">
             <path d={menuOpen ? "M5 5l14 14M5 19L19 5" : "M3 5h18M3 12h18M3 19h18"} />
           </svg>
+          <CountBadge count={waiting} />
         </button>
         <div
           id="navigation"
@@ -51,7 +56,12 @@ export default function Navbar() {
             <NavLink to="/" className="nav-link">Home</NavLink>
             <NavLink to="/items" className="nav-link">Browse Items</NavLink>
             <NavLink to="/report" className="nav-link">Report Item</NavLink>
-            {user && <NavLink to="/my-items" className="nav-link">My Items</NavLink>}
+            {user && (
+              <NavLink to="/my-items" className="nav-link">
+                My Items
+                <CountBadge count={waiting} />
+              </NavLink>
+            )}
           </div>
           <div className="flex flex-wrap items-center gap-4 md:gap-7">
             {user ? (
