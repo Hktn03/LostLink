@@ -90,13 +90,13 @@ export default function ItemDetails() {
         {error && <p role="alert" className="mt-4 text-red-700">{error}</p>}
 
         <div className="mt-4 grid items-start gap-6 lg:grid-cols-2">
-          <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+          <article className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white">
             <div className="flex h-56 items-center justify-center bg-[#f0f5fb]">
               <img src={item.image} width="190" height="168" alt="" />
             </div>
             <div className="p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h1 className="text-2xl font-bold tracking-tight break-words sm:text-3xl">{item.title}</h1>
+                <h1 className="min-w-0 text-2xl font-bold tracking-tight break-words sm:text-3xl">{item.title}</h1>
                 <StateBadge value={item.state} />
               </div>
               <dl className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] break-words gap-x-5 gap-y-2 text-slate-600">
@@ -134,7 +134,7 @@ export default function ItemDetails() {
             </div>
           </article>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+          <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 break-words sm:p-6">
             {item.isOwner ? (
               <ReceivedClaims item={item} onChange={loadItem} />
             ) : item.myClaim ? (

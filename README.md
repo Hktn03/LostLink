@@ -24,7 +24,7 @@ Register with an `@student.ius.edu.ba` address. The app checks the address forma
 - For a found item, ask a question only its owner can answer. For a lost item, a finder can send a private message. Each student can submit one claim per listing.
 - The poster reviews the answer in Item Details. Accepting a claim puts other pending claims on hold, removes the listing from Browse and shares names and emails between the two participants.
 - If the wrong person was accepted or the handover never happens, the poster can select Cancel Claim. The listing opens again and claims on hold can be reviewed. Rejected and canceled claims stay rejected. A claim cannot be canceled after the claimant has confirmed the return.
-- Arrange a safe handover in a public campus area. Both people open the listing from My Items or My Claims and select Confirm Return after the exchange. The first confirmation leaves it waiting for return. The second marks it returned and rejects the claims on hold. Open pages check for changes every five seconds.
+- Arrange a safe handover in a public campus area. Both people open the listing from My Items or My Claims and select Confirm Return after the exchange. The first confirmation leaves it waiting for return. The second marks it returned and rejects the claims on hold. My Items, My Claims and item pages check for changes every five seconds. Refresh Home or Browse to see new listings.
 - The number next to My Items shows what is waiting for you: new claims on your listings, an accepted claim, or a return to confirm. It updates every five seconds. LostLink does not send emails or notify you when a claim is rejected.
 
 ## API
