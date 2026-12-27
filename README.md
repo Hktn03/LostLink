@@ -22,9 +22,9 @@ Register with an `@student.ius.edu.ba` address. The app checks the address forma
 
 - Use Report Item to post a listing. Open My Items to edit an open listing, review claims or delete a listing. Deleting a listing also deletes its claims.
 - For a found item, ask a question only its owner can answer. For a lost item, a finder can send a private message. Each student can submit one claim per listing.
-- The poster reviews the answer in Item Details. Accepting a claim rejects other pending claims, removes the listing from Browse and shares names and emails between the two participants.
-- If the wrong person was accepted or the handover never happens, the poster can select Cancel Claim. The listing opens again and the other claims return to review. The canceled claimant cannot claim it again.
-- Arrange a safe handover in a public campus area. Both people open the listing from My Items or My Claims and select Confirm Return after the exchange. The first confirmation leaves it waiting for return. The second marks it returned. Refresh the listing to see changes made by the other person.
+- The poster reviews the answer in Item Details. Accepting a claim puts other pending claims on hold, removes the listing from Browse and shares names and emails between the two participants.
+- If the wrong person was accepted or the handover never happens, the poster can select Cancel Claim. The listing opens again and claims on hold can be reviewed. Rejected and canceled claims stay rejected. A claim cannot be canceled after the claimant has confirmed the return.
+- Arrange a safe handover in a public campus area. Both people open the listing from My Items or My Claims and select Confirm Return after the exchange. The first confirmation leaves it waiting for return. The second marks it returned and rejects the claims on hold. Open pages check for changes every five seconds.
 - The number next to My Items shows what is waiting for you: new claims on your listings, an accepted claim, or a return to confirm. It updates every five seconds. LostLink does not send emails or notify you when a claim is rejected.
 
 ## API
@@ -53,7 +53,7 @@ Register with an `@student.ius.edu.ba` address. The app checks the address forma
 ## Project structure
 
 - `frontend/src/App.tsx` defines public and protected routes. Pages and shared components live in `pages/` and `components/`.
-- `frontend/src/context/AuthContext.tsx` tracks the current user. `NotificationsContext.tsx` keeps the menu count up to date. `api.ts` sends requests through the Vite proxy and `useOpenItems.ts` loads listings for Home and Browse.
+- `frontend/src/context/AuthContext.tsx` tracks the current user. `NotificationsContext.tsx` keeps the menu count up to date. `api.ts` sends requests through the Vite proxy and `useOpenItems.ts` loads listings for Home and Browse. `usePolling.ts` repeats a request every five seconds.
 - `backend/server.js` starts Express. `middleware/requireAuth.js` reads sessions and restricts private routes. `routes/` contains the authentication, user, item, claim and notification endpoints.
 - `backend/database/database.js` opens the shared SQLite database and creates users and sessions. `backend/itemTables.js` adds items, claims and return confirmations.
 

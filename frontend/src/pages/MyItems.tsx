@@ -1,22 +1,25 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router";
 import { api, errorMessage } from "../api";
 import MyTabs from "../components/MyTabs";
 import StateBadge from "../components/StateBadge";
-import { useNotifications } from "../context/NotificationsContext";
 import type { MyItem } from "../types";
+import { usePolling } from "../usePolling";
 
 export default function MyItems() {
   const [items, setItems] = useState<MyItem[] | null>(null);
   const [error, setError] = useState("");
-  const { counts } = useNotifications();
 
-  // Load again when something new is waiting.
-  useEffect(() => {
-    api<MyItem[]>("/my/items")
-      .then(setItems)
-      .catch((error) => setError(errorMessage(error)));
-  }, [counts.items]);
+  async function loadItems() {
+    try {
+      setItems(await api<MyItem[]>("/my/items"));
+      setError("");
+    } catch (error) {
+      setError(errorMessage(error));
+    }
+  }
+
+  usePolling(loadItems, []);
 
   return (
     <div className="bg-slate-50">

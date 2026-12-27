@@ -7,7 +7,7 @@ const router = Router();
 const pendingClaims = db.prepare(`
   SELECT COUNT(*) AS total
   FROM claims JOIN items ON items.id = claims.item_id
-  WHERE items.user_id = ? AND claims.status = 'pending'
+  WHERE items.user_id = ? AND claims.status = 'pending' AND items.state = 'open'
 `);
 
 // The claimant has confirmed the return, but the poster has not.

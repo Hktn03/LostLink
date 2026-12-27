@@ -120,27 +120,50 @@ test("two students can verify ownership and confirm a return", async (t) => {
   await checkWaiting(student, 0, 0);
   assert.equal((await request("", "GET", item, 200)).state, "returned");
 
-  // Canceling an accepted claim reopens the item and restores the other claim.
+  // Canceling reopens the item. Rejected and canceled claims stay rejected.
+  async function checkClaims(expected) {
+    const claims = await request(poster, "GET", other + "/claims", 200);
+    assert.deepEqual(claims.map((row) => row.status), expected);
+  }
   const third = await signUpAndLogin("Third Student", "third@student.ius.edu.ba");
+  const fourth = await signUpAndLogin("Fourth Student", "fourth@student.ius.edu.ba");
   const wrong = await request(third, "POST", other + "/claims", 201, { answer: "Near the stairs" });
+  const right = await request(fourth, "POST", other + "/claims", 201, { answer: "In the library" });
   await request(poster, "POST", other + "/cancel", 409);
   await request(poster, "PATCH", "/claims/" + wrong.id, 200, { status: "accepted" });
-  await request(third, "POST", other + "/return", 200);
-  await checkWaiting(poster, 1, 0);
-  await checkWaiting(third, 0, 0);
+  await checkClaims(["rejected", "accepted", "pending"]);
+  await request(poster, "PATCH", "/claims/" + right.id, 409, { status: "accepted" });
+  await checkWaiting(poster, 0, 0);
   await request(third, "POST", other + "/cancel", 403);
   assert.equal((await request(poster, "POST", other + "/cancel", 200)).state, "open");
-  const reviewed = await request(poster, "GET", other + "/claims", 200);
-  assert.deepEqual(reviewed.map((row) => row.status), ["pending", "rejected"]);
-  assert.ok(reviewed.every((row) => row.email === null));
+  await checkClaims(["rejected", "rejected", "pending"]);
+  await checkWaiting(poster, 1, 0);
+  assert.equal((await request(third, "GET", "/my/claims", 200))[0].contactEmail, null);
   await request(third, "POST", other + "/claims", 409, { answer: "Second try" });
-  await request(poster, "PATCH", "/claims/" + refused.id, 200, { status: "accepted" });
-  assert.equal((await request(third, "GET", other, 200)).returnConfirmed, false);
-  await request(poster, "POST", other + "/cancel", 200);
+  await request(poster, "PATCH", "/claims/" + wrong.id, 409, { status: "accepted" });
 
+  // The poster can undo only while the claimant has not confirmed the return.
+  await request(poster, "PATCH", "/claims/" + right.id, 200, { status: "accepted" });
+  await request(poster, "POST", other + "/return", 200);
+  await request(poster, "POST", other + "/cancel", 200);
+  await checkClaims(["rejected", "rejected", "rejected"]);
   await request(poster, "DELETE", other, 204);
+
+  // A confirmation from the claimant is kept, and claims on hold are rejected at the end.
+  const last = await request(poster, "POST", "/items", 201, found);
+  const lastItem = "/items/" + last.id;
+  const winner = await request(third, "POST", lastItem + "/claims", 201, proof);
+  await request(fourth, "POST", lastItem + "/claims", 201, proof);
+  await request(poster, "PATCH", "/claims/" + winner.id, 200, { status: "accepted" });
+  await request(third, "POST", lastItem + "/return", 200);
+  await checkWaiting(poster, 1, 0);
+  await request(poster, "POST", lastItem + "/cancel", 409);
+  assert.equal((await request(poster, "GET", lastItem, 200)).otherConfirmed, true);
+  assert.equal((await request(fourth, "GET", lastItem, 200)).otherConfirmed, false);
+  assert.equal((await request(poster, "POST", lastItem + "/return", 200)).state, "returned");
+  assert.equal((await request(fourth, "GET", "/my/claims", 200))[0].status, "rejected");
   await request("", "GET", other, 404);
-  for (const cookie of [poster, student, third]) {
+  for (const cookie of [poster, student, third, fourth]) {
     await request(cookie, "POST", "/auth/logout", 200);
     await request(cookie, "GET", "/my/claims", 401);
   }

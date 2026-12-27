@@ -1,9 +1,8 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useState, type ReactNode } from "react";
 import { useLocation } from "react-router";
 import { api } from "../api";
+import { usePolling } from "../usePolling";
 import { useAuth } from "./AuthContext";
-
-const CHECK_INTERVAL_MS = 5_000;
 
 type Counts = {
   items: number;
@@ -32,12 +31,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  // Check now, after each page change and every five seconds.
-  useEffect(() => {
-    refresh();
-    const timer = setInterval(refresh, CHECK_INTERVAL_MS);
-    return () => clearInterval(timer);
-  }, [userId, pathname]);
+  usePolling(refresh, [userId, pathname]);
 
   return (
     <NotificationsContext.Provider value={{ counts, refresh }}>

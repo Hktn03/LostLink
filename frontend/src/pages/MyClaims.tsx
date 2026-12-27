@@ -1,22 +1,25 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router";
 import { api, errorMessage } from "../api";
 import MyTabs from "../components/MyTabs";
-import StateBadge from "../components/StateBadge";
-import { useNotifications } from "../context/NotificationsContext";
+import StateBadge, { claimBadge } from "../components/StateBadge";
 import type { MyClaim } from "../types";
+import { usePolling } from "../usePolling";
 
 export default function MyClaims() {
   const [claims, setClaims] = useState<MyClaim[] | null>(null);
   const [error, setError] = useState("");
-  const { counts } = useNotifications();
 
-  // Load again when something new is waiting.
-  useEffect(() => {
-    api<MyClaim[]>("/my/claims")
-      .then(setClaims)
-      .catch((error) => setError(errorMessage(error)));
-  }, [counts.claims]);
+  async function loadClaims() {
+    try {
+      setClaims(await api<MyClaim[]>("/my/claims"));
+      setError("");
+    } catch (error) {
+      setError(errorMessage(error));
+    }
+  }
+
+  usePolling(loadClaims, []);
 
   return (
     <div className="bg-slate-50">
@@ -54,7 +57,7 @@ export default function MyClaims() {
                   </Link>
                 )}
               </div>
-              <StateBadge value={claim.state === "returned" && claim.status === "accepted" ? "returned" : claim.status} />
+              <StateBadge value={claimBadge(claim.status, claim.state)} />
             </li>
           ))}
         </ul>

@@ -5,8 +5,9 @@ import { useNotifications } from "../context/NotificationsContext";
 import { api, errorMessage } from "../api";
 import ClaimForm from "../components/ClaimForm";
 import ReceivedClaims from "../components/ReceivedClaims";
-import StateBadge from "../components/StateBadge";
+import StateBadge, { claimBadge } from "../components/StateBadge";
 import type { ItemDetail } from "../types";
+import { usePolling } from "../usePolling";
 
 export default function ItemDetails() {
   const { id } = useParams();
@@ -32,6 +33,11 @@ export default function ItemDetails() {
     loadItem();
   }, [id]);
 
+  // Keep an error from the last action visible while checking for changes.
+  usePolling(() => {
+    api<ItemDetail>(`/items/${id}`).then(setItem).catch(() => {});
+  }, [id]);
+
   async function confirmReturn() {
     if (!window.confirm("Confirm that the item is back with its owner?")) return;
     try {
@@ -43,7 +49,7 @@ export default function ItemDetails() {
   }
 
   async function cancelClaim() {
-    if (!window.confirm("Cancel this claim? The listing will open again and other claims will return to review.")) return;
+    if (!window.confirm("Cancel this claim? The listing will open again and this person cannot claim it a second time.")) return;
     try {
       await api(`/items/${id}/cancel`, "POST");
       await loadItem();
@@ -134,7 +140,7 @@ export default function ItemDetails() {
             ) : item.myClaim ? (
               <>
                 <h2 className="mb-3 text-xl">Your Claim</h2>
-                <StateBadge value={item.myClaim.status === "accepted" ? item.state : item.myClaim.status} />
+                <StateBadge value={claimBadge(item.myClaim.status, item.state)} />
                 <Link to="/my-claims" className="mt-4 block font-semibold text-brand hover:underline">
                   View in My Claims
                 </Link>
@@ -159,13 +165,17 @@ export default function ItemDetails() {
                   <p role="status">You confirmed the return. Waiting for the other person.</p>
                 ) : (
                   <>
-                    <p className="text-slate-600">Both people must confirm after the handover.</p>
+                    <p className="text-slate-600">
+                      {item.otherConfirmed
+                        ? "The other person has confirmed the return. Confirm it too."
+                        : "Both people must confirm after the handover."}
+                    </p>
                     <button type="button" className="button button-primary mt-3 cursor-pointer" onClick={confirmReturn}>
                       Confirm Return
                     </button>
                   </>
                 )}
-                {item.isOwner && (
+                {item.isOwner && !item.otherConfirmed && (
                   <div className="mt-5">
                     <p className="text-sm text-slate-600">Wrong person, or the handover didn't happen?</p>
                     <button

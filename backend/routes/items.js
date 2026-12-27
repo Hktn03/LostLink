@@ -20,6 +20,14 @@ function findItem(id) {
   return db.prepare("SELECT * FROM items WHERE id = ?").get(Number(id));
 }
 
+// Returns the ids of the users who have confirmed the return.
+function findConfirmations(itemId) {
+  return db
+    .prepare("SELECT user_id FROM return_confirmations WHERE item_id = ?")
+    .all(itemId)
+    .map((row) => row.user_id);
+}
+
 // Loads the item into req.item and allows only the user who posted it.
 function requireOwner(req, res, next) {
   const item = findItem(req.params.id);
@@ -82,15 +90,15 @@ router.get("/items/:id", (req, res) => {
     : undefined;
 
   const isOwner = item.user_id === userId;
-  const confirmed = userId && db.prepare(
-    "SELECT 1 FROM return_confirmations WHERE item_id = ? AND user_id = ?"
-  ).get(item.id, userId);
+  const isParticipant = isOwner || myClaim?.status === "accepted";
+  const confirmedBy = isParticipant ? findConfirmations(item.id) : [];
 
   // Return only public fields and the current user's own activity.
   const { id, title, category, location, date, status, image, state, description, question } = item;
   res.json({
     id, title, category, location, date, status, image, state, description, question,
-    isOwner, myClaim: myClaim ?? null, returnConfirmed: Boolean(confirmed),
+    isOwner, myClaim: myClaim ?? null, returnConfirmed: confirmedBy.includes(userId),
+    otherConfirmed: confirmedBy.some((id) => id !== userId),
   });
 });
 
@@ -190,6 +198,7 @@ router.post("/items/:id/return", requireAuth, (req, res) => {
     ).get(item.id);
     if (total === 2) {
       db.prepare("UPDATE items SET state = 'returned' WHERE id = ?").run(item.id);
+      db.prepare("UPDATE claims SET status = 'rejected' WHERE item_id = ? AND status = 'pending'").run(item.id);
     }
     db.exec("COMMIT");
     res.json({ state: total === 2 ? "returned" : "claimed" });
@@ -205,16 +214,16 @@ router.post("/items/:id/cancel", requireAuth, requireOwner, (req, res) => {
   if (item.state !== "claimed") {
     return res.status(409).json({ message: "There is no accepted claim to cancel." });
   }
+  // Keep the record when the claimant says the handover took place.
+  if (findConfirmations(item.id).some((id) => id !== req.userId)) {
+    return res.status(409).json({ message: "The other person has already confirmed the return." });
+  }
 
   db.exec("BEGIN");
   try {
     db.prepare("DELETE FROM return_confirmations WHERE item_id = ?").run(item.id);
-    // Reject the accepted claim and send all other claims back to review.
-    db.prepare(`
-      UPDATE claims
-      SET status = CASE WHEN status = 'accepted' THEN 'rejected' ELSE 'pending' END
-      WHERE item_id = ?
-    `).run(item.id);
+    // Rejected claims stay rejected. Pending claims can be reviewed again.
+    db.prepare("UPDATE claims SET status = 'rejected' WHERE item_id = ? AND status = 'accepted'").run(item.id);
     db.prepare("UPDATE items SET state = 'open' WHERE id = ?").run(item.id);
     db.exec("COMMIT");
   } catch (error) {
@@ -228,7 +237,8 @@ router.get("/my/items", requireAuth, (req, res) => {
   const items = db
     .prepare(`
       SELECT ${cardColumns},
-        (SELECT COUNT(*) FROM claims WHERE item_id = items.id AND status = 'pending') AS pendingClaims
+        (SELECT COUNT(*) FROM claims
+          WHERE item_id = items.id AND status = 'pending' AND items.state = 'open') AS pendingClaims
       FROM items WHERE user_id = ? ORDER BY id DESC
     `)
     .all(req.userId);

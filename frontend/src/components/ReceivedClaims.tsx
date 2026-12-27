@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { api, errorMessage } from "../api";
 import type { ItemDetail, ReceivedClaim } from "../types";
-import StateBadge from "./StateBadge";
+import { usePolling } from "../usePolling";
+import StateBadge, { claimBadge } from "./StateBadge";
 
 type Props = {
   item: ItemDetail;
@@ -24,13 +25,11 @@ export default function ReceivedClaims({ item, onChange }: Props) {
     }
   }
 
-  useEffect(() => {
-    loadClaims();
-  }, [item.id, item.state]);
+  usePolling(loadClaims, [item.id, item.state]);
 
   async function review(claim: ReceivedClaim, status: "accepted" | "rejected") {
     const question = status === "accepted"
-      ? `Accept claim #${claim.id}? You will share contact details. All other claims will be rejected.`
+      ? `Accept claim #${claim.id}? You will share contact details. Other claims stay on hold until the return is complete.`
       : `Reject claim #${claim.id}?`;
     if (!window.confirm(question)) return;
 
@@ -56,7 +55,7 @@ export default function ReceivedClaims({ item, onChange }: Props) {
           <li key={claim.id} className="rounded-lg border border-slate-200 p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-semibold break-all">{claim.name ?? `Claim #${claim.id}`}</span>
-              <StateBadge value={claim.status} />
+              <StateBadge value={claim.status === "accepted" ? "accepted" : claimBadge(claim.status, item.state)} />
             </div>
             <p className="mt-2 break-words whitespace-pre-line text-slate-600">{claim.answer}</p>
             {claim.email && (
@@ -65,7 +64,7 @@ export default function ReceivedClaims({ item, onChange }: Props) {
                 <a className="text-brand hover:underline" href={`mailto:${claim.email}`}>{claim.email}</a>
               </p>
             )}
-            {claim.status === "pending" && (
+            {claim.status === "pending" && item.state === "open" && (
               <div className="mt-3 flex gap-2">
                 <button
                   type="button"
