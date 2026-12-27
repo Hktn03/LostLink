@@ -1,9 +1,21 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router";
+import { useAuth } from "../context/AuthContext";
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
+  const { user, logout } = useAuth();
+  const [error, setError] = useState("");
+
+  async function handleLogout() {
+    setError("");
+    try {
+      await logout();
+    } catch {
+      setError("Could not log out. Please try again.");
+    }
+  }
 
   useEffect(() => {
     setMenuOpen(false);
@@ -35,19 +47,32 @@ export default function Navbar() {
           className={`${menuOpen ? "flex" : "hidden"} w-full flex-col pb-5 font-medium
             md:flex md:w-auto md:flex-1 md:flex-row md:items-center md:pb-0`}
         >
-          <div className="flex flex-col md:mx-auto md:flex-row md:gap-8 lg:gap-11">
+          <div className="flex flex-col md:mx-auto md:flex-row md:gap-4 md:whitespace-nowrap lg:gap-11">
             <NavLink to="/" className="nav-link">Home</NavLink>
             <NavLink to="/items" className="nav-link">Browse Items</NavLink>
             <NavLink to="/report" className="nav-link">Report Item</NavLink>
+            {user && <NavLink to="/my-items" className="nav-link">My Items</NavLink>}
           </div>
-          <div className="flex items-center gap-7">
-            <NavLink to="/login" className="nav-link">Login</NavLink>
-            <Link to="/register" className="button button-primary px-5 py-2.5">
-              Register
-            </Link>
+          <div className="flex flex-wrap items-center gap-4 md:gap-7">
+            {user ? (
+              <>
+                <span className="max-w-52 truncate text-sm font-semibold text-slate-700 md:max-w-24 lg:max-w-44">Hi, {user.fullName}</span>
+                <button type="button" className="nav-link cursor-pointer" onClick={handleLogout}>
+                  Logout
+                </button>
+              </>
+            ) : (
+              <>
+                <NavLink to="/login" className="nav-link">Login</NavLink>
+                <Link to="/register" className="button button-primary px-5 py-2.5">
+                  Register
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </nav>
+      {error && <p role="alert" className="pb-3 text-center text-red-700">{error}</p>}
     </header>
   );
 }
