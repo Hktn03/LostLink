@@ -4,6 +4,16 @@ LostLink is a lost and found web application for students at the International U
 
 **Course** — CS412 Web Application Development
 
+## The problem
+
+Losing a student ID, keys or a laptop costs students time, money and stress. Notices about lost items are easy to miss in group chats, and a public description lets anyone say "that's mine".
+
+LostLink supports the campus community by giving these notices one place:
+
+- **Honest returns.** A found item is handed over only after the claimant answers a question set by the finder.
+- **Privacy.** Names and emails stay hidden until a claim is accepted.
+- **Less waste.** Items that go back to their owners don't need to be replaced.
+
 ## Features
 
 Home shows up to six recent open listings from `GET /api/items`. Browse Items searches the same data by title, filters by status, category and campus location, and sorts by date in the browser.
@@ -13,6 +23,7 @@ Register with an `@student.ius.edu.ba` address. The app checks the address forma
 - Use Report Item to post a listing. Open My Items to edit an open listing, review claims or delete a listing. Deleting a listing also deletes its claims.
 - For a found item, ask a question only its owner can answer. For a lost item, a finder can send a private message. Each student can submit one claim per listing.
 - The poster reviews the answer in Item Details. Accepting a claim rejects other pending claims, removes the listing from Browse and shares names and emails between the two participants.
+- If the wrong person was accepted or the handover never happens, the poster can select Cancel Claim. The listing opens again and the other claims return to review. The canceled claimant cannot claim it again.
 - Arrange a safe handover in a public campus area. Both people open the listing from My Items or My Claims and select Confirm Return after the exchange. The first confirmation leaves it waiting for return. The second marks it returned. Refresh to see changes made by the other person.
 
 ## API
@@ -30,6 +41,7 @@ Register with an `@student.ius.edu.ba` address. The app checks the address forma
 | `PUT /api/items/:id` | Edit an open item | Poster |
 | `DELETE /api/items/:id` | Delete an open or returned item | Poster |
 | `POST /api/items/:id/return` | Confirm the return once per person | Poster and accepted claimant |
+| `POST /api/items/:id/cancel` | Cancel the accepted claim and reopen the item | Poster |
 | `GET /api/items/:id/claims` | List received claims | Poster |
 | `POST /api/items/:id/claims` | Send a claim | Signed in, not the poster |
 | `PATCH /api/claims/:id` | Accept or reject a claim | Poster |
@@ -71,5 +83,5 @@ The backend uses Node's built-in `node:sqlite`. On first start it creates `backe
 
 - Visit [the health endpoint](http://127.0.0.1:3001/api/health) directly and [through Vite](http://localhost:5174/api/health). Both should return `{"status":"ok"}`. The proxy is configured in `frontend/vite.config.ts`.
 - In `frontend/`, run `npm run typecheck` to check TypeScript or `npm run build` to check types and create the production files in `dist/`.
-- From the repository root, run `node --test backend/tests/integration.test.js`. It starts a separate server on an available port and uses in-memory SQLite to test two accounts, permissions, private claims and both return confirmations.
+- In `backend/`, run `npm test`. It starts a separate server on an available port and uses in-memory SQLite to test accounts, permissions, private claims, canceled claims and both return confirmations.
 - For a browser demo, use two separate browser profiles and fictional accounts. Post an item in one, find and claim it in the other, then review the claim and confirm the handover from both profiles.

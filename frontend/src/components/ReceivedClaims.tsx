@@ -26,7 +26,7 @@ export default function ReceivedClaims({ item, onChange }: Props) {
 
   useEffect(() => {
     loadClaims();
-  }, [item.id]);
+  }, [item.id, item.state]);
 
   async function review(claim: ReceivedClaim, status: "accepted" | "rejected") {
     const question = status === "accepted"

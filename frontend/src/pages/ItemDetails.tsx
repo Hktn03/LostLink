@@ -38,6 +38,16 @@ export default function ItemDetails() {
     }
   }
 
+  async function cancelClaim() {
+    if (!window.confirm("Cancel this claim? The listing will open again and other claims will return to review.")) return;
+    try {
+      await api(`/items/${id}/cancel`, "POST");
+      await loadItem();
+    } catch (error) {
+      setError(errorMessage(error));
+    }
+  }
+
   async function deleteItem() {
     if (!window.confirm("Delete this listing? This can't be undone.")) return;
     try {
@@ -92,7 +102,7 @@ export default function ItemDetails() {
               {item.description && (
                 <p className="mt-4 break-words whitespace-pre-line">{item.description}</p>
               )}
-              {item.isOwner && (
+              {item.isOwner && item.state !== "claimed" && (
                 <div className="mt-5 flex gap-2 border-t border-slate-100 pt-5">
                   {item.state === "open" && (
                     <Link
@@ -102,15 +112,13 @@ export default function ItemDetails() {
                       Edit
                     </Link>
                   )}
-                  {item.state !== "claimed" && (
-                    <button
-                      type="button"
-                      className="button cursor-pointer border border-red-300 text-red-700 hover:bg-red-50"
-                      onClick={deleteItem}
-                    >
-                      Delete
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    className="button cursor-pointer border border-red-300 text-red-700 hover:bg-red-50"
+                    onClick={deleteItem}
+                  >
+                    Delete
+                  </button>
                 </div>
               )}
             </div>
@@ -152,6 +160,18 @@ export default function ItemDetails() {
                       Confirm Return
                     </button>
                   </>
+                )}
+                {item.isOwner && (
+                  <div className="mt-5">
+                    <p className="text-sm text-slate-600">Wrong person, or the handover didn't happen?</p>
+                    <button
+                      type="button"
+                      className="button mt-2 cursor-pointer border border-red-300 text-red-700 hover:bg-red-50"
+                      onClick={cancelClaim}
+                    >
+                      Cancel Claim
+                    </button>
+                  </div>
                 )}
               </div>
             )}

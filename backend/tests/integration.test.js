@@ -109,9 +109,26 @@ test("two students can verify ownership and confirm a return", async (t) => {
   assert.equal((await request(student, "POST", item + "/return", 200)).state, "returned");
   await request(student, "POST", item + "/return", 409);
   assert.equal((await request("", "GET", item, 200)).state, "returned");
+
+  // Canceling an accepted claim reopens the item and restores the other claim.
+  const third = await signUpAndLogin("Third Student", "third@student.ius.edu.ba");
+  const wrong = await request(third, "POST", other + "/claims", 201, { answer: "Near the stairs" });
+  await request(poster, "POST", other + "/cancel", 409);
+  await request(poster, "PATCH", "/claims/" + wrong.id, 200, { status: "accepted" });
+  await request(third, "POST", other + "/return", 200);
+  await request(third, "POST", other + "/cancel", 403);
+  assert.equal((await request(poster, "POST", other + "/cancel", 200)).state, "open");
+  const reviewed = await request(poster, "GET", other + "/claims", 200);
+  assert.deepEqual(reviewed.map((row) => row.status), ["pending", "rejected"]);
+  assert.ok(reviewed.every((row) => row.email === null));
+  await request(third, "POST", other + "/claims", 409, { answer: "Second try" });
+  await request(poster, "PATCH", "/claims/" + refused.id, 200, { status: "accepted" });
+  assert.equal((await request(third, "GET", other, 200)).returnConfirmed, false);
+  await request(poster, "POST", other + "/cancel", 200);
+
   await request(poster, "DELETE", other, 204);
   await request("", "GET", other, 404);
-  for (const cookie of [poster, student]) {
+  for (const cookie of [poster, student, third]) {
     await request(cookie, "POST", "/auth/logout", 200);
     await request(cookie, "GET", "/my/claims", 401);
   }

@@ -155,7 +155,7 @@ router.put("/items/:id", requireAuth, requireOwner, (req, res) => {
 
 router.delete("/items/:id", requireAuth, requireOwner, (req, res) => {
   if (req.item.state === "claimed") {
-    return res.status(409).json({ message: "Confirm the return before deleting this listing." });
+    return res.status(409).json({ message: "Confirm the return or cancel the claim before deleting this listing." });
   }
   // The item's claims are removed too (ON DELETE CASCADE).
   db.prepare("DELETE FROM items WHERE id = ?").run(req.item.id);
@@ -197,6 +197,31 @@ router.post("/items/:id/return", requireAuth, (req, res) => {
     db.exec("ROLLBACK");
     throw error;
   }
+});
+
+// Reopens a listing when the wrong claim was accepted or the handover never happened.
+router.post("/items/:id/cancel", requireAuth, requireOwner, (req, res) => {
+  const { item } = req;
+  if (item.state !== "claimed") {
+    return res.status(409).json({ message: "There is no accepted claim to cancel." });
+  }
+
+  db.exec("BEGIN");
+  try {
+    db.prepare("DELETE FROM return_confirmations WHERE item_id = ?").run(item.id);
+    // Reject the accepted claim and send all other claims back to review.
+    db.prepare(`
+      UPDATE claims
+      SET status = CASE WHEN status = 'accepted' THEN 'rejected' ELSE 'pending' END
+      WHERE item_id = ?
+    `).run(item.id);
+    db.prepare("UPDATE items SET state = 'open' WHERE id = ?").run(item.id);
+    db.exec("COMMIT");
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
+  res.json({ state: "open" });
 });
 
 router.get("/my/items", requireAuth, (req, res) => {
