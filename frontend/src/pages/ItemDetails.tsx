@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { useAuth } from "../context/AuthContext";
+import { useNotifications } from "../context/NotificationsContext";
 import { api, errorMessage } from "../api";
 import ClaimForm from "../components/ClaimForm";
 import ReceivedClaims from "../components/ReceivedClaims";
@@ -10,11 +11,14 @@ import type { ItemDetail } from "../types";
 export default function ItemDetails() {
   const { id } = useParams();
   const { user } = useAuth();
+  const { refresh } = useNotifications();
   const navigate = useNavigate();
   const [item, setItem] = useState<ItemDetail | null>(null);
   const [error, setError] = useState("");
 
+  // Runs after every action on this page, so the menu count is updated too.
   async function loadItem() {
+    refresh();
     try {
       setItem(await api<ItemDetail>(`/items/${id}`));
       setError("");

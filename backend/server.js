@@ -4,6 +4,7 @@ import authRoutes from "./routes/auth.js";
 import userRoutes from "./routes/users.js";
 import itemRoutes from "./routes/items.js";
 import claimRoutes from "./routes/claims.js";
+import notificationRoutes from "./routes/notifications.js";
 
 const app = express();
 const port = Number(process.env.PORT ?? 3001);
@@ -29,6 +30,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api", itemRoutes);
 app.use("/api", claimRoutes);
+app.use("/api", notificationRoutes);
 
 app.use((error, req, res, next) => {
   if (res.headersSent) return next(error);

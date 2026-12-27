@@ -1,5 +1,6 @@
 import { Navigate, Outlet, Route, Routes, useLocation } from "react-router";
 import { AuthProvider, useAuth } from "./context/AuthContext";
+import { NotificationsProvider } from "./context/NotificationsContext";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import Home from "./pages/Home";
@@ -50,13 +51,15 @@ function PageRoutes() {
 export default function App() {
   return (
     <AuthProvider>
-      <div className="flex min-h-screen flex-col">
-        <Navbar />
-        <main className="flex-1">
-          <PageRoutes />
-        </main>
-        <Footer />
-      </div>
+      <NotificationsProvider>
+        <div className="flex min-h-screen flex-col">
+          <Navbar />
+          <main className="flex-1">
+            <PageRoutes />
+          </main>
+          <Footer />
+        </div>
+      </NotificationsProvider>
     </AuthProvider>
   );
 }

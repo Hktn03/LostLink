@@ -43,6 +43,10 @@ test("two students can verify ownership and confirm a return", async (t) => {
     return cookie;
   }
 
+  async function checkWaiting(cookie, items, claims) {
+    assert.deepEqual(await request(cookie, "GET", "/my/notifications", 200), { items, claims });
+  }
+
   const poster = await signUpAndLogin("Test Poster", "poster@student.ius.edu.ba");
   const student = await signUpAndLogin("Test Student", "claimant@student.ius.edu.ba");
   const found = {
@@ -53,6 +57,7 @@ test("two students can verify ownership and confirm a return", async (t) => {
   assert.deepEqual(await request("", "GET", "/items", 200), []);
   await request("", "GET", "/my/items", 401);
   await request("", "GET", "/my/claims", 401);
+  await request("", "GET", "/my/notifications", 401);
   await request("", "POST", "/items", 401, found);
   await request(poster, "POST", "/items", 400, { ...found, question: "" });
   await request(poster, "POST", "/items", 400, { ...found, date: "2999-05-01" });
@@ -75,6 +80,8 @@ test("two students can verify ownership and confirm a return", async (t) => {
   await request(student, "POST", item + "/claims", 400, { answer: " " });
   const claim = await request(student, "POST", item + "/claims", 201, proof);
   await request(student, "POST", item + "/claims", 409, proof);
+  await checkWaiting(poster, 1, 0);
+  await checkWaiting(student, 0, 0);
   await request(student, "GET", item + "/claims", 403);
   await request(poster, "PUT", item, 409, { ...found, question: "Different?" });
   await request(student, "PATCH", "/claims/" + claim.id, 403, { status: "accepted" });
@@ -100,6 +107,8 @@ test("two students can verify ownership and confirm a return", async (t) => {
   assert.doesNotMatch(JSON.stringify([detail, list]), /@|user_id|purple notebook|Test Student|Test Poster/);
   assert.equal((await request("", "GET", "/items", 200)).length, 1);
 
+  await checkWaiting(poster, 0, 0);
+  await checkWaiting(student, 0, 1);
   await request("", "POST", item + "/return", 401);
   await request(poster, "DELETE", item, 409);
   assert.equal((await request(poster, "POST", item + "/return", 200)).state, "claimed");
@@ -108,6 +117,7 @@ test("two students can verify ownership and confirm a return", async (t) => {
   assert.equal((await request(student, "GET", item, 200)).returnConfirmed, false);
   assert.equal((await request(student, "POST", item + "/return", 200)).state, "returned");
   await request(student, "POST", item + "/return", 409);
+  await checkWaiting(student, 0, 0);
   assert.equal((await request("", "GET", item, 200)).state, "returned");
 
   // Canceling an accepted claim reopens the item and restores the other claim.
@@ -116,6 +126,8 @@ test("two students can verify ownership and confirm a return", async (t) => {
   await request(poster, "POST", other + "/cancel", 409);
   await request(poster, "PATCH", "/claims/" + wrong.id, 200, { status: "accepted" });
   await request(third, "POST", other + "/return", 200);
+  await checkWaiting(poster, 1, 0);
+  await checkWaiting(third, 0, 0);
   await request(third, "POST", other + "/cancel", 403);
   assert.equal((await request(poster, "POST", other + "/cancel", 200)).state, "open");
   const reviewed = await request(poster, "GET", other + "/claims", 200);
